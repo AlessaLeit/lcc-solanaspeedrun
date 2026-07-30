@@ -1,36 +1,106 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 🦆 Leilão do Pato de Borracha
 
-## Getting Started
+Um mini app Web3 onde você conecta a carteira **Phantom**, vê seu saldo em **SOL**
+e dá um lance (valor + mensagem) em um leilão de patinho de borracha — tudo
+registrado on-chain, na **Devnet** da Solana.
 
-First, run the development server:
+> 🎓 Projeto de aprendizado inicial do curso **Let's Co Create — Bloco 4**.
+> Construído para praticar integração com carteiras Solana em um front-end Next.js.
+
+---
+
+## ✨ O que o app faz
+
+- 🔌 **Conecta a carteira Phantom** via Solana Wallet Adapter
+- 💰 **Mostra o saldo em SOL** da carteira conectada, atualizado em tempo real
+- 🏆 **Envia lances on-chain**: cada lance é uma transferência real de SOL para a
+  carteira do leilão, assinada pela sua Phantom
+- 📝 **Mensagem junto do lance**, guardada apenas na sessão do navegador (sem
+  banco de dados)
+- 🔍 **Link direto para o Solana Explorer** de cada transação confirmada
+- 🥇 Sempre mostra o **último lance** em destaque, com histórico da sessão logo
+  abaixo
+
+---
+
+## 🎬 Demonstração
+
+### 1. Tela inicial do leilão
+
+Conexão da carteira e início do leilão, ainda sem nenhum lance dado.
+
+![Tela inicial do leilão](docs/media/lance-inicial.gif)
+
+### 2. Transação confirmada na Devnet
+
+Depois de dar um lance, o app permite abrir a transação direto no Solana
+Explorer (Devnet) e mostra o último lance atualizado na tela.
+
+![Transação confirmada na Devnet](docs/media/transacao-devnet.gif)
+
+### 3. Um lance maior se sobrepõe
+
+Quando alguém dá um lance maior, ele se torna o novo "último lance" em
+destaque, empurrando o anterior para o histórico da sessão.
+
+![Lance maior se sobrepondo ao anterior](docs/media/lance-maior.gif)
+
+---
+
+## 🛠️ Stack
+
+- [Next.js 16](https://nextjs.org) (App Router + Turbopack)
+- [React 19](https://react.dev)
+- [Tailwind CSS 4](https://tailwindcss.com)
+- [@solana/web3.js](https://github.com/anza-xyz/solana-web3.js)
+- [Solana Wallet Adapter](https://github.com/anza-xyz/wallet-adapter) (`wallet-adapter-react`, `wallet-adapter-react-ui`, `wallet-adapter-wallets`)
+
+## 🚀 Rodando localmente
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Abra [http://localhost:3000](http://localhost:3000) no navegador.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Configurando a Phantom para Devnet
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Por padrão a Phantom só mostra a Mainnet. Para testar o leilão sem gastar SOL
+de verdade:
 
-## Learn More
+1. Abra a Phantom → ⚙️ **Configurações** → **Developer Settings**
+2. Ative **Testnet Mode**
+3. No seletor de rede da Phantom, escolha **Solana Devnet**
+4. Sem saldo? Pegue SOL de teste grátis em https://faucet.solana.com
 
-To learn more about Next.js, take a look at the following resources:
+### Variáveis de ambiente (opcionais)
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Copie `.env.local.example` para `.env.local` se quiser customizar:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+| Variável | Descrição | Padrão |
+|---|---|---|
+| `NEXT_PUBLIC_SOLANA_NETWORK` | Rede usada (`devnet`, `testnet`, `mainnet-beta`) | `devnet` |
+| `NEXT_PUBLIC_SOLANA_RPC_URL` | Endpoint RPC customizado | cluster público da rede acima |
+| `NEXT_PUBLIC_AUCTION_WALLET` | Endereço que recebe os lances | carteira devnet de demonstração |
 
-## Deploy on Vercel
+## 📁 Estrutura
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```
+src/
+├─ app/
+│  ├─ layout.tsx        # Provider da carteira + fontes
+│  └─ page.tsx          # Página principal
+├─ components/
+│  ├─ WalletContextProvider.tsx   # Contexto do Wallet Adapter (Phantom)
+│  └─ AuctionApp.tsx              # UI do leilão (saldo, form de lance, histórico)
+└─ lib/
+   └─ solana.ts          # Config de rede, carteira do leilão e helpers de Explorer
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## ⚠️ Aviso
+
+Este é um projeto **educacional**. Não há banco de dados — os lances vivem
+apenas na sessão do navegador e desaparecem ao recarregar a página. Use
+sempre a **Devnet** para testar; a carteira do leilão é uma conta de
+demonstração sem valor real.
